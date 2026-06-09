@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mathematics Game For TokyoUniv</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1d2433;
+      --muted: #667085;
+      --line: #d8dee9;
+      --paper: #fbfcff;
+      --panel: #ffffff;
+      --accent: #b42318;
+      --accent-2: #0b6b74;
+      --gold: #b7791f;
+      --good: #177245;
+      --bad: #b42318;
+      --shadow: 0 18px 44px rgba(20, 28, 45, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 18%, rgba(180, 35, 24, 0.12), transparent 28%),
+        linear-gradient(135deg, #f6f8fb 0%, #eef3f1 44%, #fdf8ef 100%);
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .app {
+      width: min(1120px, calc(100% - 32px));
+      min-height: 100vh;
+      margin: 0 auto;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 16px;
+      padding: 22px 0;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .mark {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: 5px 5px 0 rgba(29, 36, 51, 0.16);
+      font-weight: 900;
+      color: var(--accent);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.35rem, 2vw, 2.1rem);
+      line-height: 1.1;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(82px, 1fr));
+      gap: 8px;
+      min-width: min(360px, 100%);
+    }
+
+    .stat {
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.84);
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.76rem;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 2px;
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .board {
+      position: relative;
+      overflow: hidden;
+      min-height: 560px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .grid-art {
+      position: absolute;
+      inset: 0;
+      opacity: 0.42;
+      background-image:
+        linear-gradient(rgba(29, 36, 51, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(29, 36, 51, 0.08) 1px, transparent 1px);
+      background-size: 34px 34px;
+    }
+
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .play {
+      position: relative;
+      z-index: 1;
+      min-height: 560px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 18px;
+      padding: clamp(18px, 4vw, 34px);
+    }
+
+    .level-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      display: inline-grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+
+    .segmented button {
+      min-width: 82px;
+      min-height: 38px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .segmented button.active {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .problem-wrap {
+      display: grid;
+      place-items: center;
+      text-align: center;
+    }
+
+    .problem {
+      width: min(680px, 100%);
+      padding: clamp(20px, 5vw, 46px);
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 9px 9px 0 rgba(29, 36, 51, 0.14);
+    }
+
+    .problem-label {
+      margin: 0 0 12px;
+      color: var(--accent-2);
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .formula {
+      min-height: 72px;
+      display: grid;
+      place-items: center;
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.1rem, 7vw, 4.6rem);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    .answer-area {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      width: min(520px, 100%);
+      margin: 24px auto 0;
+    }
+
+    .answer-area input {
+      min-height: 50px;
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 14px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 1.1rem;
+    }
+
+    .answer-area input:focus {
+      outline: 3px solid rgba(11, 107, 116, 0.22);
+      border-color: var(--accent-2);
+    }
+
+    .primary,
+    .secondary {
+      min-height: 46px;
+      border: 0;
+      border-radius: 8px;
+      padding: 0 18px;
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .secondary {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+    }
+
+    .feedback {
+      min-height: 28px;
+      margin: 14px 0 0;
+      font-weight: 800;
+    }
+
+    .feedback.good {
+      color: var(--good);
+    }
+
+    .feedback.bad {
+      color: var(--bad);
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    aside {
+      display: grid;
+      align-content: start;
+      gap: 12px;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 16px;
+    }
+
+    .panel h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      letter-spacing: 0;
+    }
+
+    .rule-list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .history {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 38px;
+      border-bottom: 1px solid #eef0f5;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .history-item:last-child {
+      border-bottom: 0;
+    }
+
+    .badge {
+      min-width: 34px;
+      border-radius: 999px;
+      padding: 4px 8px;
+      text-align: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.8rem;
+    }
+
+    .badge.good {
+      background: var(--good);
+    }
+
+    .badge.bad {
+      background: var(--bad);
+    }
+
+    footer {
+      color: var(--muted);
+      font-size: 0.82rem;
+      text-align: center;
+    }
+
+    @media (max-width: 840px) {
+      .topbar,
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .stats {
+        min-width: 0;
+      }
+
+      main {
+        display: grid;
+      }
+
+      .board,
+      .play {
+        min-height: 520px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app {
+        width: min(100% - 20px, 1120px);
+        padding: 12px 0;
+      }
+
+      .stats {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .stat {
+        padding: 9px 8px;
+      }
+
+      .stat strong {
+        font-size: 1rem;
+      }
+
+      .segmented {
+        width: 100%;
+      }
+
+      .segmented button {
+        min-width: 0;
+      }
+
+      .answer-area {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">∑</div>
+        <div>
+          <h1>Mathematics Game For TokyoUniv</h1>
+          <p class="subtitle">暗算力と集中力を鍛える、短時間スコアアタック</p>
+        </div>
+      </div>
+      <div class="stats" aria-label="スコア情報">
+        <div class="stat"><span>Score</span><strong id="score">0</strong></div>
+        <div class="stat"><span>Combo</span><strong id="combo">0</strong></div>
+        <div class="stat"><span>Time</span><strong id="time">60</strong></div>
+      </div>
+    </header>
+
+    <main>
+      <section class="board" aria-label="ゲームボード">
+        <div class="grid-art"></div>
+        <canvas id="mathCanvas" aria-hidden="true"></canvas>
+        <div class="play">
+          <div class="level-row">
+            <div class="segmented" role="group" aria-label="難易度">
+              <button type="button" class="active" data-level="basic">Basic</button>
+              <button type="button" data-level="standard">Standard</button>
+              <button type="button" data-level="advanced">Advanced</button>
+            </div>
+            <button type="button" class="secondary" id="newGame">New Game</button>
+          </div>
+
+          <div class="problem-wrap">
+            <div class="problem">
+              <p class="problem-label" id="problemLabel">Question 1</p>
+              <p class="formula" id="formula">12 + 8</p>
+              <form class="answer-area" id="answerForm">
+                <input id="answerInput" inputmode="numeric" autocomplete="off" aria-label="解答" placeholder="答えを入力">
+                <button type="submit" class="primary">Answer</button>
+              </form>
+              <p class="feedback" id="feedback" aria-live="polite"></p>
+            </div>
+          </div>
+
+          <div class="controls">
+            <button type="button" class="secondary" id="skipProblem">Skip</button>
+            <button type="button" class="secondary" id="hintButton">Hint</button>
+          </div>
+        </div>
+      </section>
+
+      <aside>
+        <section class="panel">
+          <h2>Rules</h2>
+          <ul class="rule-list">
+            <li>制限時間は60秒です。</li>
+            <li>正解で10点、連続正解でボーナスが入ります。</li>
+            <li>難易度を上げると配点と式の複雑さが上がります。</li>
+          </ul>
+        </section>
+        <section class="panel">
+          <h2>Recent</h2>
+          <div class="history" id="history" aria-live="polite"></div>
+        </section>
+      </aside>
+    </main>
+
+    <footer>GitHub Pages static build</footer>
+  </div>
+
+  <script>
+    const state = {
+      level: "basic",
+      score: 0,
+      combo: 0,
+      timeLeft: 60,
+      questionNo: 1,
+      current: null,
+      timerId: null,
+      running: true,
+      particles: []
+    };
+
+    const levels = {
+      basic: { max: 30, points: 10, ops: ["+", "-"] },
+      standard: { max: 80, points: 16, ops: ["+", "-", "×"] },
+      advanced: { max: 14, points: 24, ops: ["×", "²", "mix"] }
+    };
+
+    const els = {
+      score: document.getElementById("score"),
+      combo: document.getElementById("combo"),
+      time: document.getElementById("time"),
+      formula: document.getElementById("formula"),
+      label: document.getElementById("problemLabel"),
+      feedback: document.getElementById("feedback"),
+      input: document.getElementById("answerInput"),
+      form: document.getElementById("answerForm"),
+      history: document.getElementById("history"),
+      newGame: document.getElementById("newGame"),
+      skip: document.getElementById("skipProblem"),
+      hint: document.getElementById("hintButton"),
+      canvas: document.getElementById("mathCanvas")
+    };
+
+    const ctx = els.canvas.getContext("2d");
+
+    function randomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function generateProblem() {
+      const config = levels[state.level];
+      const op = config.ops[randomInt(0, config.ops.length - 1)];
+      let text = "";
+      let answer = 0;
+
+      if (op === "+") {
+        const a = randomInt(5, config.max);
+        const b = randomInt(4, config.max);
+        text = `${a} + ${b}`;
+        answer = a + b;
+      } else if (op === "-") {
+        const a = randomInt(10, config.max + 20);
+        const b = randomInt(3, Math.min(config.max, a));
+        text = `${a} - ${b}`;
+        answer = a - b;
+      } else if (op === "×") {
+        const a = randomInt(3, Math.min(14, config.max));
+        const b = randomInt(3, Math.min(14, config.max));
+        text = `${a} × ${b}`;
+        answer = a * b;
+      } else if (op === "²") {
+        const a = randomInt(6, config.max + 8);
+        text = `${a}²`;
+        answer = a * a;
+      } else {
+        const a = randomInt(4, 12);
+        const b = randomInt(4, 12);
+        const c = randomInt(3, 28);
+        text = `${a} × ${b} + ${c}`;
+        answer = a * b + c;
+      }
+
+      state.current = { text, answer };
+      els.formula.textContent = text;
+      els.label.textContent = `Question ${state.questionNo}`;
+      els.feedback.textContent = "";
+      els.feedback.className = "feedback";
+      els.input.value = "";
+      els.input.focus();
+    }
+
+    function updateStats() {
+      els.score.textContent = state.score;
+      els.combo.textContent = state.combo;
+      els.time.textContent = state.timeLeft;
+    }
+
+    function addHistory(problem, value, ok) {
+      const item = document.createElement("div");
+      item.className = "history-item";
+      item.innerHTML = `<span>${problem} = ${value}</span><span class="badge ${ok ? "good" : "bad"}">${ok ? "OK" : "NG"}</span>`;
+      els.history.prepend(item);
+      while (els.history.children.length > 7) {
+        els.history.lastChild.remove();
+      }
+    }
+
+    function burst(ok) {
+      const count = ok ? 24 : 10;
+      const color = ok ? "#177245" : "#b42318";
+      for (let i = 0; i < count; i += 1) {
+        state.particles.push({
+          x: els.canvas.width / 2,
+          y: els.canvas.height / 2,
+          vx: (Math.random() - 0.5) * 8,
+          vy: (Math.random() - 0.5) * 8,
+          life: randomInt(24, 46),
+          color
+        });
+      }
+    }
+
+    function submitAnswer(event) {
+      event.preventDefault();
+      if (!state.running || !state.current) {
+        return;
+      }
+
+      const value = Number(els.input.value.trim());
+      if (!Number.isFinite(value)) {
+        els.feedback.textContent = "数値で入力してください。";
+        els.feedback.className = "feedback bad";
+        return;
+      }
+
+      const ok = value === state.current.answer;
+      addHistory(state.current.text, value, ok);
+
+      if (ok) {
+        state.combo += 1;
+        state.score += levels[state.level].points + Math.max(0, state.combo - 1) * 2;
+        els.feedback.textContent = "正解です。";
+        els.feedback.className = "feedback good";
+      } else {
+        state.combo = 0;
+        els.feedback.textContent = `正解は ${state.current.answer} です。`;
+        els.feedback.className = "feedback bad";
+      }
+
+      burst(ok);
+      state.questionNo += 1;
+      updateStats();
+      window.setTimeout(generateProblem, 650);
+    }
+
+    function skipProblem() {
+      if (!state.running || !state.current) {
+        return;
+      }
+      addHistory(state.current.text, "skip", false);
+      state.combo = 0;
+      state.questionNo += 1;
+      updateStats();
+      generateProblem();
+    }
+
+    function showHint() {
+      if (!state.current) {
+        return;
+      }
+      const answer = String(state.current.answer);
+      els.feedback.textContent = `Hint: ${answer.length}桁の整数です。`;
+      els.feedback.className = "feedback";
+    }
+
+    function setLevel(level) {
+      state.level = level;
+      document.querySelectorAll("[data-level]").forEach((button) => {
+        button.classList.toggle("active", button.dataset.level === level);
+      });
+      generateProblem();
+    }
+
+    function newGame() {
+      window.clearInterval(state.timerId);
+      state.score = 0;
+      state.combo = 0;
+      state.timeLeft = 60;
+      state.questionNo = 1;
+      state.running = true;
+      els.history.innerHTML = "";
+      updateStats();
+      generateProblem();
+      state.timerId = window.setInterval(() => {
+        state.timeLeft -= 1;
+        if (state.timeLeft <= 0) {
+          state.timeLeft = 0;
+          state.running = false;
+          window.clearInterval(state.timerId);
+          els.feedback.textContent = `終了です。Score ${state.score}`;
+          els.feedback.className = "feedback good";
+        }
+        updateStats();
+      }, 1000);
+    }
+
+    function resizeCanvas() {
+      const rect = els.canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      els.canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      els.canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawCanvas() {
+      const rect = els.canvas.getBoundingClientRect();
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      ctx.globalAlpha = 0.22;
+      ctx.strokeStyle = "#0b6b74";
+      ctx.lineWidth = 2;
+      for (let x = -40; x < rect.width + 40; x += 80) {
+        ctx.beginPath();
+        ctx.arc(x, rect.height - 80, 54, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      state.particles = state.particles.filter((particle) => particle.life > 0);
+      state.particles.forEach((particle) => {
+        particle.x += particle.vx;
+        particle.y += particle.vy;
+        particle.vy += 0.08;
+        particle.life -= 1;
+        ctx.globalAlpha = Math.max(0, particle.life / 46);
+        ctx.fillStyle = particle.color;
+        ctx.fillRect(particle.x, particle.y, 7, 7);
+      });
+      ctx.globalAlpha = 1;
+      window.requestAnimationFrame(drawCanvas);
+    }
+
+    els.form.addEventListener("submit", submitAnswer);
+    els.newGame.addEventListener("click", newGame);
+    els.skip.addEventListener("click", skipProblem);
+    els.hint.addEventListener("click", showHint);
+    document.querySelectorAll("[data-level]").forEach((button) => {
+      button.addEventListener("click", () => setLevel(button.dataset.level));
+    });
+    window.addEventListener("resize", resizeCanvas);
+
+    resizeCanvas();
+    drawCanvas();
+    newGame();
+  </script>
+</body>
+</html>
